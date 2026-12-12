@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Example plug-in settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <label for="greeting">Greeting shown over the game</label>
+    <input type="text" id="greeting" maxlength="80" placeholder="Hello from the example plug-in">
+
+    <label><input type="checkbox" id="notices"> Show notices over the game</label>
+
+    <p class="note" data-saved>Saved into the plug-in's settings.json; its program picks the change up within a second.</p>
+  </div>
+
+  <script src="alogs.js"></script>
+  <script>
+    "use strict";
+    const greeting = document.getElementById("greeting");
+    const notices = document.getElementById("notices");
+    const note = document.querySelector("[data-saved]");
+
+    function fill(settings) {
+      settings = settings || {};
+      if (document.activeElement !== greeting) greeting.value = settings.greeting || "";
+      notices.checked = settings.notices !== false;
+    }
+
+    async function save(changes) {
+      try {
+        fill(await alogs.save(changes));
+        note.textContent = "Saved.";
+      } catch (e) {
+        note.textContent = String(e.message || e);
+      }
+    }
+
+    greeting.addEventListener("change", () => save({ greeting: greeting.value.trim() }));
+    notices.addEventListener("change", () => save({ notices: notices.checked }));
+
+    alogs.state().then((state) => fill(state.settings), (e) => { note.textContent = String(e.message || e); });
+  </script>
+</body>
+</html>

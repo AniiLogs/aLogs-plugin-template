@@ -1,0 +1,94 @@
+# aLogs plug-in template
+
+A starting point for an **aLogs plug-in**: a small Rust program, its page and settings page, and a workflow that
+publishes a release whenever you raise the version. [aLogs](https://github.com/AniiLogs/aLogs) is the companion app for
+the game Aniimo.
+
+## The idea: one core, many plug-ins
+
+aLogs is built as **a core and plug-ins**. The core does the hard, shared work once: it captures the game and shares
+the picture, shows notices over the game, gives each plug-in a sidebar entry, a page and a settings tab, starts and
+stops it with the game, and installs and updates it from its GitHub releases. A plug-in uses as much of that as it
+needs, next to the others, without getting in their way.
+
+Read aLogs' **[Make a plug-in](https://github.com/AniiLogs/aLogs#make-a-plug-in)** first, then
+**[docs/plugin-makers.md](https://github.com/AniiLogs/aLogs/blob/main/docs/plugin-makers.md)**, which this template
+follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper) is a full plug-in made the same way.
+
+## What's in it
+
+| File | What it does |
+| --- | --- |
+| `plugin.json` | The plug-in's description: id `example`, version, page, settings page, what it needs, its notice kind. |
+| `src/main.rs` | Its program. Reads `--parent` and `--data`, writes `hosted\status.json` (with `time`) every second, picks up `hosted\cmd-*.json` and quits on `quit`, re-reads `settings.json` when it changes, and exits when aLogs is gone. |
+| `src/capture.rs` | Reads the header of aLogs' shared game capture (`Local\aLogs.Capture.v2`): the game's size and whether there's a picture. Where to go from there to get pixels is in its comments. |
+| `src/notice.rs` | Sends a notice over the game, only while aLogs' `meter\status.json` says it takes notices. |
+| `page/index.html` | Its page in aLogs: shows the program's status and has a **Say hello** button (a command to the program). |
+| `page/settings.html` | Its tab in General Settings: a greeting and a notices switch, saved into `settings.json`. |
+| `page/alogs.js` | The `postMessage` protocol (`state`, `command`, `save`) in a few lines, for both pages. |
+| `.github/workflows/build.yml` | Builds, packs `<id>-<version>.zip` with aLogs' `plugin-pack`, and publishes release `v<version>` on main when the version has no release yet. |
+
+## Make it yours
+
+1. Click **Use this template** (top right on GitHub) to make your own repository. Make it **public**: AniiLogs reads
+   the code before approving it.
+2. Pick an id: a-z, 0-9 and `-`, at most 32 characters, not `dps` or `leaderboards`. Then rename:
+   - `plugin.json`: `id`, `name` (1 to 40 characters), `about`, `exe` (`<id>.exe`) and the notice kind under
+     `notices`;
+   - `Cargo.toml`: `name` (the program is then `<id>.exe`);
+   - `src/main.rs`: `NOTICE_KIND`;
+   - the titles in `page/*.html`, and this README.
+3. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
+   `"capture"` from `needs` and `src/capture.rs`. No program at all (a page only): remove `exe`, `src/` and
+   `Cargo.toml`, and the build step from the workflow.
+4. Build: `cargo build --release`. To try the program on its own: `cargo run -- --data data` (writes into `.\data`).
+
+## Try it in aLogs (developer mode)
+
+1. Lay out the plug-in's folder at `%LOCALAPPDATA%\aLogs\plugins-dev\<id>\` (the folder named as its id):
+   `plugin.json`, `page\`, and `target\release\<id>.exe`.
+2. Close aLogs, then start it with `--dev-plugins` (in a shortcut: Target `"...\aLogs\alogs-app.exe" --dev-plugins`).
+   That launch loads unsigned plug-ins from `plugins-dev`. A banner says developer mode is on, and **nothing is sent
+   to the leaderboards** meanwhile.
+3. Your plug-in has its sidebar entry and page; its program runs while the game does. Its data folder is
+   `%LOCALAPPDATA%\aLogs\plugin-data\<id>\` (`settings.json`, `hosted\`).
+4. After a change, copy it there again and restart aLogs with `--dev-plugins`.
+
+To check the zip the way aLogs will: `cargo install --git https://github.com/AniiLogs/aLogs alogs-plugins --bin
+plugin-pack`, then `plugin-pack <folder> <id>-<version>.zip`.
+
+## What isn't allowed
+
+A plug-in is refused, or taken off the approved list, if it:
+
+- reads or changes the game's memory, files the game is using, or its network traffic (including packet capture or
+  proxies);
+- plays for the player: aiming, moving, fighting, farming or answering for them, or anything that acts without the
+  player in front of it;
+- captures the screen on its own while aLogs runs (read aLogs' shared capture instead);
+- changes what aLogs reads or sends to the leaderboards, or sends anything about other players;
+- sends the player's data anywhere they weren't clearly told about (say what, where and why on its page), or takes
+  their Discord sign-in or any password;
+- hides what it does, downloads and runs code that wasn't approved, or updates itself outside aLogs;
+- writes outside its data folder (its install folder is checked against the approved download), or in another
+  plug-in's folder.
+
+The full list: [docs/plugin-makers.md, "What isn't allowed"](https://github.com/AniiLogs/aLogs/blob/main/docs/plugin-makers.md#what-isnt-allowed).
+
+## Send it in
+
+1. Say in your README what the plug-in does, what it reads, what it writes, and what it sends anywhere.
+2. Raise `version` in `plugin.json` and merge to main: the workflow publishes release `v<version>` with
+   `<id>-<version>.zip`.
+3. Open an issue at [AniiLogs/aLogs](https://github.com/AniiLogs/aLogs/issues/new) titled **"Plug-in: &lt;name&gt;"**,
+   with the release's link.
+4. AniiLogs reads the code and the release. Approval is for your plug-in, not one version: it goes on the signed
+   approved list, and players can install it from General Settings › Plug-ins.
+
+**From then on, every release you publish reaches players**, usually within 15 minutes, with nothing to approve again.
+Treat each release as going out to everyone. The owner can still block a version, or take a plug-in off the list. Never
+replace a release's asset; publish a new version instead.
+
+## Licence
+
+The template is MIT, see [LICENSE](LICENSE).

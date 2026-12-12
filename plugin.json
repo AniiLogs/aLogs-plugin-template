@@ -1,0 +1,17 @@
+{
+  "id": "example",
+  "name": "Example plug-in",
+  "version": "0.1.0",
+  "icon": null,
+  "page": "page/index.html",
+  "settings": "page/settings.html",
+  "needs": ["capture"],
+  "notices": { "example": null },
+  "min_alogs": "0.1.40",
+  "updates": "approved",
+  "exe": "example.exe",
+  "args": [],
+  "default": true,
+  "opt_in": false,
+  "about": "A starting point for aLogs plug-ins: shows its status and says hello over the game."
+}

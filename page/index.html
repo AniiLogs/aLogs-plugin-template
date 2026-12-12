@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Example plug-in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Example plug-in</h1>
+  <p>
+    A starting point for aLogs plug-ins. Its program writes its status every second, and <b>Say hello</b> sends it a
+    command: it answers with a notice over the game (while aLogs shows notices). It reads nothing of the game but the
+    shared capture's header, and sends nothing anywhere.
+  </p>
+
+  <div class="card">
+    <dl>
+      <dt>Program</dt><dd><span class="dot" data-dot></span><span data-running>…</span></dd>
+      <dt>Version</dt><dd data-version>…</dd>
+      <dt>Greeting</dt><dd data-greeting>…</dd>
+      <dt>Hellos</dt><dd data-hellos>…</dd>
+      <dt>Notices</dt><dd data-notices>…</dd>
+      <dt>Game picture</dt><dd data-capture>…</dd>
+    </dl>
+  </div>
+
+  <button type="button" data-hello>Say hello</button>
+  <p class="note" data-error></p>
+
+  <script src="alogs.js"></script>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s);
+
+    function show(state) {
+      const status = state.status;
+      $("[data-dot]").classList.toggle("on", !!status);
+      $("[data-running]").textContent = status ? "running" : (state.running ? "starting…" : "not running (it runs while the game does)");
+      $("[data-version]").textContent = state.version;
+      $("[data-greeting]").textContent = status ? status.greeting : "–";
+      $("[data-hellos]").textContent = status ? String(status.hellos) : "–";
+      $("[data-notices]").textContent = status ? (status.notices_allowed ? "aLogs shows them now" : "not now (aLogs' overlay isn't up)") : "–";
+      const c = status && status.capture;
+      $("[data-capture]").textContent = !c ? "none (no game, or capture not shared)"
+        : c.switched_off ? "switched off by the player"
+        : `${c.width} × ${c.height}${c.valid ? "" : " (no picture yet)"}`;
+      $("[data-hello]").disabled = !status;
+    }
+
+    async function refresh() {
+      try {
+        show(await alogs.state());
+        $("[data-error]").textContent = "";
+      } catch (e) {
+        $("[data-error]").textContent = String(e.message || e);
+      }
+    }
+
+    $("[data-hello]").addEventListener("click", async () => {
+      try { await alogs.command("say-hello"); } catch (e) { $("[data-error]").textContent = String(e.message || e); }
+      setTimeout(refresh, 1200);
+    });
+
+    // ask for the state every second or two while the page is open
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>
