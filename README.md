@@ -8,8 +8,8 @@ the game Aniimo.
 
 aLogs is built as **a core and plug-ins**. The core does the hard, shared work once: it captures the game and shares
 the picture, shows notices over the game, gives each plug-in a sidebar entry, a page and a settings tab, starts and
-stops it with the game, and installs and updates it from its GitHub releases. A plug-in uses as much of that as it
-needs, next to the others, without getting in their way.
+stops it when the plug-in chose (with the game, or whenever aLogs runs), and installs and updates it from its GitHub
+releases. A plug-in uses as much of that as it needs, next to the others, without getting in their way.
 
 Read aLogs' **[Make a plug-in](https://github.com/AniiLogs/aLogs#make-a-plug-in)** first, then
 **[docs/plugin-makers.md](https://github.com/AniiLogs/aLogs/blob/main/docs/plugin-makers.md)**, which this template
@@ -38,10 +38,17 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
    - `Cargo.toml`: `name` (the program is then `<id>.exe`);
    - `src/main.rs`: `NOTICE_KIND`;
    - the titles in `page/*.html`, and this README.
-3. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
+3. **Choose when it runs** (`runs` in `plugin.json`): this is a rule, not a nicety. Every plug-in's program costs the
+   player's PC something, so run it only when it has work to do:
+   - `"game"` (the template's): only while the game is open. aLogs starts it when the game's window appears and stops
+     it a minute after the window goes. Pick this for anything that only does something while the player plays
+     (reading the screen, notices over the game).
+   - `"always"`: whenever aLogs runs, game open or not. Only for a plug-in that doesn't need the game running, say one
+     that works from the game's installed files, or an app of its own (it may open its own windows).
+4. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
    `"capture"` from `needs` and `src/capture.rs`. No program at all (a page only): remove `exe`, `src/` and
    `Cargo.toml`, and the build step from the workflow.
-4. Build: `cargo build --release`. To try the program on its own: `cargo run -- --data data` (writes into `.\data`).
+5. Build: `cargo build --release`. To try the program on its own: `cargo run -- --data data` (writes into `.\data`).
 
 ## Try it in aLogs (developer mode)
 
@@ -50,7 +57,7 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
 2. Close aLogs, then start it with `--dev-plugins` (in a shortcut: Target `"...\aLogs\alogs-app.exe" --dev-plugins`).
    That launch loads unsigned plug-ins from `plugins-dev`. A banner says developer mode is on, and **nothing is sent
    to the leaderboards** meanwhile.
-3. Your plug-in has its sidebar entry and page; its program runs while the game does. Its data folder is
+3. Your plug-in has its sidebar entry and page; its program runs when `runs` says. Its data folder is
    `%LOCALAPPDATA%\aLogs\plugin-data\<id>\` (`settings.json`, `hosted\`).
 4. After a change, copy it there again and restart aLogs with `--dev-plugins`.
 
@@ -61,8 +68,9 @@ plugin-pack`, then `plugin-pack <folder> <id>-<version>.zip`.
 
 A plug-in is refused, or taken off the approved list, if it:
 
-- reads or changes the game's memory, files the game is using, or its network traffic (including packet capture or
-  proxies);
+- reads or changes the game's memory or its network traffic (including packet capture or proxies), or changes, moves,
+  locks or deletes any of the game's files (reading its installed files is fine);
+- runs `"always"` when it only does something while the game is open (choose `runs` honestly, above);
 - plays for the player: aiming, moving, fighting, farming or answering for them, or anything that acts without the
   player in front of it;
 - captures the screen on its own while aLogs runs (read aLogs' shared capture instead);
@@ -82,12 +90,22 @@ The full list: [docs/plugin-makers.md, "What isn't allowed"](https://github.com/
    `<id>-<version>.zip`.
 3. Open an issue at [AniiLogs/aLogs](https://github.com/AniiLogs/aLogs/issues/new) titled **"Plug-in: &lt;name&gt;"**,
    with the release's link.
-4. AniiLogs reads the code and the release. Approval is for your plug-in, not one version: it goes on the signed
-   approved list, and players can install it from General Settings › Plug-ins.
+4. AniiLogs reads the code and the release. It goes on the signed approved list (usually for your plug-in, not one
+   version: below), and players can install it from General Settings › Plug-ins.
 
-**From then on, every release you publish reaches players**, usually within 15 minutes, with nothing to approve again.
-Treat each release as going out to everyone. The owner can still block a version, or take a plug-in off the list. Never
-replace a release's asset; publish a new version instead.
+**Your repository can be anywhere on GitHub.** It doesn't have to be in the AniiLogs organization: the approved list
+takes any `owner/name` repository, so a plug-in from outside works the same way.
+
+**How your updates reach players depends on how it was approved:**
+
+- **With your repository** (the usual way): every release you publish reaches players, usually within 15 minutes, with
+  nothing to approve again. Treat each release as going out to everyone.
+- **Pinned** (the owner's choice, for example for a plug-in from outside AniiLogs): the list names only the version
+  that was approved by hand, so later releases install only after the owner approves each one. Say in your issue when
+  a new version is out.
+
+Either way the owner can block a version, or take a plug-in off the list. Never replace a release's asset; publish a
+new version instead.
 
 ## Licence
 
