@@ -90,12 +90,22 @@ The full list: [docs/plugin-makers.md, "What isn't allowed"](https://github.com/
    `<id>-<version>.zip`.
 3. Open an issue at [AniiLogs/aLogs](https://github.com/AniiLogs/aLogs/issues/new) titled **"Plug-in: &lt;name&gt;"**,
    with the release's link.
-4. AniiLogs reads the code and the release. Approval is for your plug-in, not one version: it goes on the signed
-   approved list, and players can install it from General Settings › Plug-ins.
+4. AniiLogs reads the code and the release. It goes on the signed approved list (usually for your plug-in, not one
+   version: below), and players can install it from General Settings › Plug-ins.
 
-**From then on, every release you publish reaches players**, usually within 15 minutes, with nothing to approve again.
-Treat each release as going out to everyone. The owner can still block a version, or take a plug-in off the list. Never
-replace a release's asset; publish a new version instead.
+**Your repository can be anywhere on GitHub.** It doesn't have to be in the AniiLogs organization: the approved list
+takes any `owner/name` repository, so a plug-in from outside works the same way.
+
+**How your updates reach players depends on how it was approved:**
+
+- **With your repository** (the usual way): every release you publish reaches players, usually within 15 minutes, with
+  nothing to approve again. Treat each release as going out to everyone.
+- **Pinned** (the owner's choice, for example for a plug-in from outside AniiLogs): the list names only the version
+  that was approved by hand, so later releases install only after the owner approves each one. Say in your issue when
+  a new version is out.
+
+Either way the owner can block a version, or take a plug-in off the list. Never replace a release's asset; publish a
+new version instead.
 
 ## Licence
 
