@@ -8,8 +8,9 @@ the game Aniimo.
 
 aLogs is built as **a core and plug-ins**. The core does the hard, shared work once: it captures the game and shares
 the picture, shows notices over the game, gives each plug-in a sidebar entry, a page and a settings tab, starts and
-stops it when the plug-in chose (with the game, or whenever aLogs runs), and installs and updates it from its GitHub
-releases. A plug-in uses as much of that as it needs, next to the others, without getting in their way.
+stops it when the plug-in chose (with the game, while its page is open, or whenever aLogs runs), and installs and
+updates it from its GitHub releases. A plug-in uses as much of that as it needs, next to the others, without getting
+in their way.
 
 Read aLogs' **[Make a plug-in](https://github.com/AniiLogs/aLogs#make-a-plug-in)** first, then
 **[docs/plugin-makers.md](https://github.com/AniiLogs/aLogs/blob/main/docs/plugin-makers.md)**, which this template
@@ -43,8 +44,16 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
    - `"game"` (the template's): only while the game is open. aLogs starts it when the game's window appears and stops
      it a minute after the window goes. Pick this for anything that only does something while the player plays
      (reading the screen, notices over the game).
-   - `"always"`: whenever aLogs runs, game open or not. Only for a plug-in that doesn't need the game running, say one
-     that works from the game's installed files, or an app of its own (it may open its own windows).
+   - `"page"`: only while the player is using it. aLogs starts it when they open its page in aLogs and stops it a
+     minute after they leave. Pick this for a tool the player opens and works in (an app of its own, a viewer for the
+     game's files). It needs its sidebar entry (not `"sidebar": false`).
+   - `"always"`: whenever aLogs runs, game open or not. Only for a plug-in that has to keep working in the background
+     without the game; most that don't need the game want `"page"`.
+
+   **A plug-in with an interface, or an app of its own,** lives in aLogs like everything else: its name and version in
+   the left sidebar, and the right side for its page (`page/index.html`). Put its interface there and choose `"page"`;
+   its program may open windows of its own when the page can't hold what it needs. This is how plug-ins look today,
+   not a hard rule: if yours needs a richer or different interface, open an issue at AniiLogs/aLogs.
 4. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
    `"capture"` from `needs` and `src/capture.rs`. No program at all (a page only): remove `exe`, `src/` and
    `Cargo.toml`, and the build step from the workflow.
