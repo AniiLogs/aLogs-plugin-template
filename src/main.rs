@@ -1,7 +1,8 @@
 //! An aLogs plug-in's program: the smallest one that does everything aLogs asks of it
 //! (github.com/AniiLogs/aLogs, docs/plugin-makers.md, "How a plug-in talks to aLogs").
 //!
-//! aLogs starts it while the game runs and the plug-in's switch is on, as
+//! aLogs starts it while the plug-in's switch is on, when plugin.json's `runs` says: "game" (this template: only
+//! while the game is open) or "always" (whenever aLogs runs), as
 //!
 //! ```text
 //! example.exe <args from plugin.json> --parent <aLogs' process id> --data <its data folder>

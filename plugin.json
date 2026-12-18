@@ -11,6 +11,7 @@
   "updates": "approved",
   "exe": "example.exe",
   "args": [],
+  "runs": "game",
   "default": true,
   "opt_in": false,
   "about": "A starting point for aLogs plug-ins: shows its status and says hello over the game."
