@@ -28,6 +28,7 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
 | `page/settings.html` | Its tab in General Settings: a greeting and a notices switch, saved into `settings.json`. |
 | `page/alogs.js` | The `postMessage` protocol (`state`, `command`, `save`) in a few lines, for both pages. Sets the player's theme on the page. |
 | `page/style.css` | aLogs' own look, written with the theme's colours. |
+| `CHANGELOG.md` | Its patch notes, a section for each version. aLogs shows them, and the workflow puts them on the release. |
 | `.github/workflows/build.yml` | Builds, packs `<id>-<version>.zip` with aLogs' `plugin-pack`, and publishes release `v<version>` on main when the version has no release yet. |
 
 ## Make it yours
@@ -63,6 +64,9 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
    - **Write for someone who has never seen your plug-in.** Every setting says what it does, and what happens when it's
      on and when it's off, above or beside the control. Use short, complete sentences and the same word for the same
      thing everywhere. If a friend can't tell what a setting does from its text alone, rewrite it.
+   - **Give every version patch notes.** Add a `## <version>` section to the top of `CHANGELOG.md` before each release:
+     what is different for the player, under **New**, **Improved** and **Fixed**. aLogs shows it under General Settings ›
+     Plug-ins › **Patch notes**, also before the player installs the update. The build fails without it.
 5. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
    `"capture"` from `needs` and `src/capture.rs`. No program at all (a page only): remove `exe`, `src/` and
    `Cargo.toml`, and the build step from the workflow.
@@ -104,7 +108,7 @@ The full list: [docs/plugin-makers.md, "What isn't allowed"](https://github.com/
 ## Send it in
 
 1. Say in your README what the plug-in does, what it reads, what it writes, and what it sends anywhere.
-2. Raise `version` in `plugin.json` and merge to main: the workflow publishes release `v<version>` with
+2. Raise `version` in `plugin.json`, add its section to `CHANGELOG.md` and merge to main: the workflow publishes release `v<version>` with
    `<id>-<version>.zip`.
 3. Open an issue at [AniiLogs/aLogs](https://github.com/AniiLogs/aLogs/issues/new) titled **"Plug-in: &lt;name&gt;"**,
    with the release's link.
