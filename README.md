@@ -26,7 +26,8 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
 | `src/notice.rs` | Sends a notice over the game, only while aLogs' `meter\status.json` says it takes notices. |
 | `page/index.html` | Its page in aLogs: shows the program's status and has a **Say hello** button (a command to the program). |
 | `page/settings.html` | Its tab in General Settings: a greeting and a notices switch, saved into `settings.json`. |
-| `page/alogs.js` | The `postMessage` protocol (`state`, `command`, `save`) in a few lines, for both pages. |
+| `page/alogs.js` | The `postMessage` protocol (`state`, `command`, `save`) in a few lines, for both pages. Sets the player's theme on the page. |
+| `page/style.css` | aLogs' own look, written with the theme's colours. |
 | `.github/workflows/build.yml` | Builds, packs `<id>-<version>.zip` with aLogs' `plugin-pack`, and publishes release `v<version>` on main when the version has no release yet. |
 
 ## Make it yours
@@ -54,10 +55,18 @@ follows step by step. [Sanctum Helper](https://github.com/AniiLogs/SanctumHelper
    the left sidebar, and the right side for its page (`page/index.html`). Put its interface there and choose `"page"`;
    its program may open windows of its own when the page can't hold what it needs. This is how plug-ins look today,
    not a hard rule: if yours needs a richer or different interface, open an issue at AniiLogs/aLogs.
-4. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
+4. **Look and read like aLogs.** These are rules too:
+   - **Follow the player's theme.** aLogs has several themes and a custom one, and sends your page the colours of the
+     one in use. `page/alogs.js` sets them and `page/style.css` uses them, so this already works: write every colour as
+     one of the variables at the top of `style.css` (`var(--panel)`, `var(--text)`, `var(--accent)`…), never as a fixed
+     colour. Check your page in **Meadow**, the light theme, as well as in Night.
+   - **Write for someone who has never seen your plug-in.** Every setting says what it does, and what happens when it's
+     on and when it's off, above or beside the control. Use short, complete sentences and the same word for the same
+     thing everywhere. If a friend can't tell what a setting does from its text alone, rewrite it.
+5. Drop what you don't use. No settings: `"settings": null` and delete `page/settings.html`. No game picture: remove
    `"capture"` from `needs` and `src/capture.rs`. No program at all (a page only): remove `exe`, `src/` and
    `Cargo.toml`, and the build step from the workflow.
-5. Build: `cargo build --release`. To try the program on its own: `cargo run -- --data data` (writes into `.\data`).
+6. Build: `cargo build --release`. To try the program on its own: `cargo run -- --data data` (writes into `.\data`).
 
 ## Try it in aLogs (developer mode)
 
